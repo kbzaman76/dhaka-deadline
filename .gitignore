@@ -1,0 +1,9 @@
+node_modules
+dist
+dist-server
+.vercel
+*.log
+playtest
+/data
+.try
+/screenshots

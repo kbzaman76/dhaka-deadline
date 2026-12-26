@@ -1,0 +1,30 @@
+/* ---------------------------------------------------------------- private rooms */
+.kui .rnum { font: 700 calc(var(--u)*46)/1 'Chakra Petch','Saira Variable'; letter-spacing: .1em; font-variant-numeric: normal; }
+.kui .go2 { display: flex; gap: calc(var(--u)*6); } .kui .go2 .play { flex: 1; min-width: 0; width: auto; padding: 0 calc(var(--u)*6); }
+.kui .rb { flex: none; width: calc(var(--u)*62); height: auto; padding: 0; flex-direction: column; gap: calc(var(--u)*4); font-size: calc(var(--u)*14); background: rgba(13,12,10,.78); box-shadow: inset 0 0 0 calc(var(--u)*1.5) var(--saf); color: #ffb452; clip-path: none; } .kui .rb svg { width: calc(var(--u)*24); height: calc(var(--u)*24); }
+#stage:not(.touch) .kui .rb { width: calc(var(--u)*76); font-size: calc(var(--u)*16); }
+.kui:not(.bn) .go2 .big { font-size: calc(var(--u)*30); } .kui.bn .go2 .big { font-size: calc(var(--u)*25); } .kui.bn.in-room .go2 .big { font-size: calc(var(--u)*28); }
+.kui.in-room :is(.rb, .how, .tag, .rm-o), .kui:not(.in-room) :is(.rcard, .rbar, .rm-i) { display: none; }
+.kui.in-room:not(.ready) .play { background: rgba(120,110,96,.75); color: var(--ink2); pointer-events: none; }
+
+.kui .rcard { margin: auto 0; } .kui .rcard h3 { margin: 0; font-size: calc(var(--u)*10.5); line-height: 1.4; font-weight: 700; letter-spacing: calc(.12em*var(--ls)); color: var(--ink2); display: flex; gap: calc(var(--u)*6); } .kui .rcard h3 i { color: var(--saf); }
+.kui .rcard > .rnum { display: block; margin: calc(var(--u)*4) 0 calc(var(--u)*8); } .kui .rcard:not(.known) > :is(h3, .rnum) { display: none; }
+.kui .rsay { margin: 0 0 calc(var(--u)*9); font-size: calc(var(--u)*13.5); line-height: 1.35; font-weight: 600; } .kui .rsay:empty { display: none; }
+.kui .rcard[data-state=connecting] .rsay::before { content: ''; display: inline-block; width: calc(var(--u)*11); height: calc(var(--u)*11); margin-right: calc(var(--u)*8); vertical-align: calc(var(--u)*-1); border-radius: 50%; border: calc(var(--u)*2) solid var(--ln); border-top-color: var(--time); animation: spin .8s infinite linear; }
+.kui .rrow { display: flex; gap: calc(var(--u)*6); } .kui .rrow .btn { height: calc(var(--u)*44); padding: 0 calc(var(--u)*12); font-size: calc(var(--u)*14); white-space: nowrap; } .kui .rrow .go { flex: 1; }
+.kui .rcard:not([data-state=out]) :is(.rtry, .rother), .kui .rcard[data-state=out] .go:not(.rtry, .rother), .kui .rcard:not([data-state=ready]) .rwho, .kui .rcard:not([data-why=code]) .rother, .kui .rcard[data-why=code] .rtry, .kui .rcard:not(.known) .rrow .go:not(.rtry, .rother) { display: none; }
+.kui .rwho { margin-top: calc(var(--u)*11); min-height: calc(var(--u)*70); } .kui .rwho ul { list-style: none; margin: calc(var(--u)*4) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: calc(var(--u)*4); }
+.kui .rwho li { max-width: calc(var(--u)*126); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: calc(var(--u)*4) calc(var(--u)*8); font-size: calc(var(--u)*12); line-height: 1.3; font-weight: 600; background: rgba(13,12,10,.66); } .kui .rwho li.on::before { content: ''; display: inline-block; width: calc(var(--u)*6); height: calc(var(--u)*6); margin-right: calc(var(--u)*5); vertical-align: calc(var(--u)*1); background: var(--red); }
+.kui .rwho li.me { color: var(--saf-d); background: var(--ink); }
+.kui .rwho li.none { max-width: none; padding: calc(var(--u)*2) 0; background: none; font-weight: 500; color: var(--ink2); white-space: normal; }
+
+.kui[data-panel=room] .shade { display: block; pointer-events: auto; background: rgba(8,7,5,.62); }
+.kui > :is(.rsheet, .pause) { z-index: 6; } /* above the credit line of the map */
+.kui > .rsheet { display: none; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: min(calc(var(--u)*600), calc(100% - var(--sl) - var(--sr))); background: var(--bg3); padding: 0 calc(var(--u)*20) calc(var(--u)*20); pointer-events: auto; clip-path: polygon(calc(var(--u)*16) 0, 100% 0, 100% calc(100% - calc(var(--u)*16)), calc(100% - calc(var(--u)*16)) 100%, 0 100%, 0 calc(var(--u)*16)); } .kui > .rsheet.show { display: block; }
+.kui .rsheet .ph > b { flex: 1; font-size: calc(var(--u)*19); font-weight: 800; } .kui .r2 { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u)*28); padding-top: calc(var(--u)*16); }
+.kui .r2 > div { display: flex; flex-direction: column; } .kui .r2 > div + div { border-left: calc(var(--u)*1) solid var(--ln); padding-left: calc(var(--u)*28); margin-left: calc(var(--u)*-14); } .kui .r2 p { margin: 0 0 calc(var(--u)*14); font-size: calc(var(--u)*14); line-height: 1.45; font-weight: 500; } .kui .r2 .btn { margin-top: auto; width: 100%; } .kui .r2 .go { height: calc(var(--u)*54); font-size: calc(var(--u)*18); }
+.kui .r2 label { font-size: calc(var(--u)*13); line-height: 1.4; font-weight: 700; margin-bottom: calc(var(--u)*5); } .kui .rcode { height: calc(var(--u)*46); } .kui .rcode :is(b, input) { text-transform: uppercase; letter-spacing: .08em; } .kui .rcode.none b, .kui .rcode input::placeholder { color: var(--ink3); text-transform: none; letter-spacing: 0; font-weight: 500; } .kui .rcode.no { animation: rno .3s; } @keyframes rno { 25% { transform: translateX(calc(var(--u)*-5)); } 75% { transform: translateX(calc(var(--u)*5)); } }
+.kui .rbad { min-height: calc(var(--u)*20); margin: calc(var(--u)*3) 0; font-size: calc(var(--u)*11.5); line-height: 1.4; color: #ff8a7d; }
+
+.kui .rbar { display: flex; align-items: center; gap: calc(var(--u)*9); margin: 0 auto; } .kui .rbar > span { font-size: calc(var(--u)*11); font-weight: 600; color: var(--ink2); } .kui .rbar .rnum { font-size: calc(var(--u)*22); } .kui .rbar .btn { padding: 0 calc(var(--u)*13); font-size: calc(var(--u)*13); white-space: nowrap; } .kui .rbar ~ .go { margin-left: 0; }
+.kui .cm.m-foe { color: #ff6a59; } .kui .cm.m-foe span { display: block; } .kui .cm.m-foe.far span { display: none; }

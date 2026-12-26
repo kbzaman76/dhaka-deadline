@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#14130f">
+<title>লাইভ | Dhaka Deadline</title>
+<link rel="icon" href="/icons/icon-192.png">
+<style>
+:root { --bg: #14130f; --card: #1d1c17; --line: #322f27; --ink: #f4eee0; --dim: #a59d8b; --go: #38f27d; --hot: #ff9a1f; --bad: #ff6a5a; color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.45 'Hind Siliguri', 'Noto Sans Bengali', 'Nirmala UI', system-ui, sans-serif; min-height: 100vh; padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left)); }
+main { max-width: 820px; margin: 0 auto; }
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+h1 { font-size: 18px; font-weight: 700; }
+#state { color: var(--dim); font-size: 14px; }
+#state.bad { color: var(--bad); }
+.now { display: flex; align-items: flex-end; gap: 18px; margin: 26px 0 24px; }
+#live { font-size: clamp(88px, 26vw, 150px); line-height: .86; font-weight: 700; color: var(--go); font-variant-numeric: tabular-nums; }
+#live.none { color: var(--dim); }
+.now p { font-size: 20px; font-weight: 600; line-height: 1.3; }
+.now small { display: block; color: var(--dim); font-size: 15px; font-weight: 400; margin-top: 3px; }
+dl { display: grid; grid-template-columns: repeat(4, 1fr); border-block: 1px solid var(--line); }
+dl div { padding: 14px 12px 14px 0; }
+dl div + div { padding-left: 14px; border-left: 1px solid var(--line); }
+dt { color: var(--dim); font-size: 14px; }
+dd { font-size: 25px; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
+dd small { display: block; font-size: 13px; font-weight: 400; color: var(--dim); }
+h2 { font-size: 17px; margin: 32px 0 8px; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 400; font-size: 13px; color: var(--dim); padding: 6px 10px 6px 0; }
+td { padding: 10px 10px 10px 0; border-top: 1px solid var(--line); vertical-align: baseline; font-variant-numeric: tabular-nums; }
+th:not(:first-child), td:not(:first-child) { text-align: right; white-space: nowrap; }
+th:last-child, td:last-child { padding-right: 0; }
+td:first-child { font-weight: 600; overflow-wrap: anywhere; }
+td small { display: block; color: var(--dim); font-size: 13px; font-weight: 400; }
+.empty, .note { color: var(--dim); font-size: 15px; }
+.note { margin-top: 28px; }
+form { margin-top: 32px; display: grid; gap: 12px; max-width: 420px; }
+input { font: inherit; padding: 12px 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 4px; }
+button { font: inherit; font-weight: 700; padding: 12px 18px; border: 0; border-radius: 4px; background: var(--hot); color: #201503; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--go); outline-offset: 2px; }
+[hidden] { display: none !important; }
+@media (max-width: 560px) { dl { grid-template-columns: 1fr 1fr; } dl div:nth-child(3) { padding-left: 0; border-left: 0; } dl div:nth-child(n+3) { border-top: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Dhaka Deadline, লাইভ</h1><span id="state" role="status">লোড হচ্ছে</span></header>
+  <form id="ask" hidden>
+    <p id="why"></p>
+    <label for="key">গোপন কোড</label>
+    <input id="key" type="password" autocomplete="off" required minlength="8">
+    <button>দেখাও</button>
+  </form>
+  <section id="page" hidden>
+    <div class="now"><div id="live">০</div><p>জন এখন খেলছে<small id="where"></small></p></div>
+    <dl>
+      <div><dt>আজ এসেছে</dt><dd id="people"></dd></div>
+      <div><dt>একসাথে সর্বোচ্চ</dt><dd id="peak"></dd></div>
+      <div><dt>গড়ে খেলেছে</dt><dd id="mean"></dd></div>
+      <div><dt>চলমান রুম</dt><dd id="rooms"></dd></div>
+    </dl>
+    <h2>এখন খেলছে</h2><div id="on"></div>
+    <h2>আগে খেলে গেছে</h2><div id="before"></div>
+    <p class="note" id="note" hidden></p>
+  </section>
+</main>
+<script>
+(() => {
+  // the key stands behind the # of the link: browsers never send that part to a server
+  const $ = (id) => document.getElementById(id), STORE = 'deadline.live';
+  let key = decodeURIComponent(location.hash.slice(1)), good = 0, timer = 0;
+  try { if (key) localStorage.setItem(STORE, key); else key = localStorage.getItem(STORE) || ''; } catch { /* storage blocked */ }
+  if (location.hash) history.replaceState(null, '', location.pathname);
+  const n = (v) => Number(v).toLocaleString('bn-BD'), clock = new Intl.DateTimeFormat('bn-BD', { timeZone: 'Asia/Dhaka', hour: 'numeric', minute: '2-digit', hour12: true }), day = new Intl.DateTimeFormat('bn-BD', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short' }), same = new Intl.DateTimeFormat('en', { timeZone: 'Asia/Dhaka', dateStyle: 'short' });
+  const long = (s) => (s < 60 ? `${n(Math.round(s))} সেকেন্ড` : s < 3600 ? `${n(Math.floor(s / 60))} মিনিট` : `${n(Math.floor(s / 3600))} ঘণ্টা ${n(Math.floor((s % 3600) / 60))} মি.`);
+  const when = (t, now) => (same.format(t) === same.format(now) ? '' : day.format(t) + ', ') + clock.format(t);
+  const cell = (tr, a, b) => { const td = tr.insertCell(); td.textContent = a; if (b) td.append(Object.assign(document.createElement('small'), { textContent: b })); };
+  // names come from the players: they go in as text only
+  const table = (at, list, now, none) => {
+    if (!list.length) { at.replaceChildren(Object.assign(document.createElement('p'), { className: 'empty', textContent: none })); return; }
+    const t = document.createElement('table'), h = t.createTHead().insertRow(), b = t.createTBody();
+    for (const q of ['নাম', 'ঢুকেছে', 'খেলেছে', 'কিল']) h.append(Object.assign(document.createElement('th'), { textContent: q, scope: 'col' }));
+    for (const v of list) { const r = b.insertRow(); cell(r, v.name || 'নামছে...', (v.phone ? 'ফোন' : 'কম্পিউটার') + (v.room ? ', রুমে' : '')); cell(r, when(v.at, now)); cell(r, long(v.sec)); cell(r, n(v.kills)); }
+    at.replaceChildren(t);
+  };
+  const state = (text, bad) => { $('state').textContent = text; $('state').className = bad ? 'bad' : ''; };
+  const ask = (text) => { $('why').textContent = text; $('ask').hidden = false; $('page').hidden = true; state(''); $('key').focus(); };
+  function show(d) {
+    $('ask').hidden = true; $('page').hidden = false; document.title = `(${n(d.live)}) লাইভ | Dhaka Deadline`;
+    $('live').textContent = n(d.live); $('live').className = d.live ? '' : 'none';
+    $('where').textContent = d.live ? `ফোনে ${n(d.phones)}, কম্পিউটারে ${n(d.live - d.phones)}` : 'এই মুহূর্তে কেউ নেই';
+    $('people').textContent = n(d.today.people) + ' জন'; $('people').append(Object.assign(document.createElement('small'), { textContent: `মোট ${n(d.today.visits)} বার` }));
+    $('peak').textContent = n(d.today.peak) + ' জন'; if (d.today.peak) $('peak').append(Object.assign(document.createElement('small'), { textContent: clock.format(d.today.peakAt) }));
+    $('mean').textContent = d.today.visits ? long(d.today.sec / d.today.visits) : '০'; $('rooms').textContent = n(d.rooms);
+    table($('on'), d.on, d.now, 'কেউ ঢুকলে এখানে নাম দেখা যাবে।'); table($('before'), d.before, d.now, 'এখনো কেউ খেলে বের হয়নি।');
+    const notes = []; if (d.many) notes.push(`গেমটা Vercel-এ চলছে${d.servers > 1 ? `, এখন ${n(d.servers)}টা সার্ভারে` : ''}। ভিড় হলে একাধিক সার্ভার চলে, তখন সবগুলোর সংখ্যা যোগ হতে আধা মিনিট লাগতে পারে।`); if (!d.kept) notes.push('তালিকাটা স্থায়ীভাবে জমা হচ্ছে না, সার্ভার বন্ধ হলে মুছে যাবে।');
+    $('note').textContent = notes.join(' '); $('note').hidden = !notes.length;
+  }
+  // Vercel may run several servers, and each answer comes from one of them: remember them all and add up. One that has been silent for a while has gone to sleep.
+  const heard = new Map(), QUIET = 40000;
+  function together(d) {
+    heard.set(d.srv, { d, at: Date.now() }); if (heard.size === 1) return d;
+    const all = [...heard.values()], awake = all.filter((q) => Date.now() - q.at < QUIET).map((q) => q.d), any = all.map((q) => q.d), sum = (l, f) => l.reduce((s, q) => s + f(q), 0), live = sum(awake, (q) => q.live), top = any.reduce((a, b) => (b.today.peak > a.today.peak ? b : a)).today;
+    if (live > (together.peak?.peak ?? 0)) together.peak = { peak: live, peakAt: d.now }; const peak = together.peak && together.peak.peak > top.peak ? together.peak : top;
+    return { ...d, live, phones: sum(awake, (q) => q.phones), rooms: sum(awake, (q) => q.rooms), servers: awake.length, on: awake.flatMap((q) => q.on).sort((a, b) => b.at - a.at), before: any.flatMap((q) => q.before).sort((a, b) => b.at - a.at).slice(0, 100),
+      today: { people: new Set(any.flatMap((q) => q.who)).size, visits: sum(any, (q) => q.today.visits), sec: sum(any, (q) => q.today.sec), peak: peak.peak, peakAt: peak.peakAt } };
+  }
+  async function look() {
+    clearTimeout(timer); if (document.hidden) return;
+    if (!key) { ask('এই পেজ দেখতে গোপন কোড লাগবে।'); return; }
+    try {
+      const r = await fetch('/api/ws', { headers: { 'x-live-key': key }, cache: 'no-store' }), d = await r.json();
+      if (r.status === 403) { key = ''; try { localStorage.removeItem(STORE); } catch { /* storage blocked */ } ask('কোডটা মেলেনি, আবার দিন।'); return; }
+      if (r.status === 503 && d.why === 'nokey') { ask('সার্ভারে এখনো কোনো গোপন কোড দেওয়া হয়নি। Environment Variable LIVE_KEY-তে অন্তত ৮ অক্ষরের একটা কোড দিন।'); return; }
+      if (!r.ok) throw new Error(r.status);
+      good = Date.now(); show(together(d)); state('এইমাত্র আপডেট হয়েছে');
+    } catch { state(good ? `সার্ভার পাওয়া যাচ্ছে না, শেষ আপডেট ${clock.format(good)}` : 'সার্ভার পাওয়া যাচ্ছে না, আবার চেষ্টা হচ্ছে', true); }
+    timer = setTimeout(look, 5000);
+  }
+  $('ask').addEventListener('submit', (e) => { e.preventDefault(); key = $('key').value.trim(); $('key').value = ''; try { localStorage.setItem(STORE, key); } catch { /* storage blocked */ } look(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); });
+  look();
+})();
+</script>
+</body>
+</html>

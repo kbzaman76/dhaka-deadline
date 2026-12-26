@@ -1,0 +1,15 @@
+/** Are the street things on the right ground? Lists poles, lamps and signals that stand on a carriageway, vehicles on a footpath, and the loot near the street things. DEADLINE_MAP=city npx tsx dev/street-where.ts */
+import { getMap } from '../shared/map';
+import { getCity } from '../shared/map/dhaka/city';
+const map = getMap(), g = getCity().ground;
+const P = map.city!.props.filter((p) => p.k.startsWith('street-')), bad: Record<string, string[]> = {};
+for (const p of P) { const { x, z } = p, r = g.sd(g.road, x, z); if (/pole|lamp|signal|tong|shelter|policebox/.test(p.k) && r < 0) (bad[p.k + ' on the road'] ??= []).push(`${x.toFixed(0)},${z.toFixed(0)}(${r.toFixed(2)})`); if (/bus|car|cng|pickup|decker/.test(p.k) && r > 0.2) (bad[p.k + ' off the road'] ??= []).push(`${x.toFixed(0)},${z.toFixed(0)}(${r.toFixed(2)})`); }
+for (const [k, v] of Object.entries(bad)) console.log(k, v.length, v.slice(0, 14).join(' '));
+console.log('bridges', P.filter((p) => p.k === 'street-bridge').map((p) => `${p.x.toFixed(1)},${p.z.toFixed(1)} turned ${((p.rot * 180) / Math.PI).toFixed(0)} a ${p.a!.map((v) => v.toFixed(1))}`));
+const open = P.filter((p) => p.k === 'street-bus' && p.a?.[3]); console.log('open buses', open.length, open.map((p) => p.x.toFixed(0) + ',' + p.z.toFixed(0)).join(' '));
+const near = map.loot.map((l) => ({ l, k: P.reduce((b, p) => { const d = Math.hypot(p.x - l.x, p.z - l.z); return d < b.d ? { d, k: p.k } : b; }, { d: 4, k: '' }).k })).filter((v) => v.k); const n: Record<string, number> = {}; for (const v of near) n[`${v.k} tier ${v.l.tier}`] = (n[`${v.k} tier ${v.l.tier}`] ?? 0) + 1; console.log('loot within 4 m of', n);
+if (process.argv[2] === 'cams') { // a camera in front of the densest group of each kind that is named: cams tong@tsc clothes@stadium decker ...
+  const { CITY_AREAS } = await import('../shared/map/dhaka/areas');
+  for (const w of process.argv.slice(3)) { const [k, a] = w.split('@'), A = CITY_AREAS.find((v) => v.id === a), L = P.filter((p) => p.k === 'street-' + k && (!A || Math.hypot(p.x - A.x, p.z - A.z) < 90)); let b = L[0], bn = -1; for (const p of L) { const n = P.filter((q) => !/pole|cables|slabs|lamp|rubbish/.test(q.k) && Math.hypot(q.x - p.x, q.z - p.z) < 9).length; if (n > bn) { bn = n; b = p; } } if (!b) { console.log('# none', w); continue; }
+    for (const [d, off] of [[7, 5], [7, -5], [-7, 5], [-7, -5], [5, 8], [5, -8], [-5, 8], [-5, -8]]) { const c = Math.cos(b.rot), s = Math.sin(b.rot), x = b.x + off * c + d * s, z = b.z - off * s + d * c, q = { x, z }; getCity().col.resolve(q, 1.4, 1.7, 0.4, 0.3); if (Math.hypot(q.x - x, q.z - z) > 0.05) continue; let ok = true; for (let t = 0.15; t < 0.62; t += 0.05) { const m = { x: x + (b.x - x) * t, z: z + (b.z - z) * t }, m0 = { ...m }; getCity().col.resolve(m, 2.2, 0.8, 0.1, 0.1); if (Math.hypot(m.x - m0.x, m.z - m0.z) > 0.02) { ok = false; break; } } if (!ok) continue; console.log(`${k}_${a ?? 'x'}=/dev/city.html?q=mid&fov=62&cam=${x.toFixed(1)},2.9,${z.toFixed(1)}&at=${b.x.toFixed(1)},2.6,${b.z.toFixed(1)}`); break; } }
+}

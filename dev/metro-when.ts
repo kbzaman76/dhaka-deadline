@@ -1,0 +1,3 @@
+/** When is a train where: npx tsx dev/metro-when.ts <station id> → world seconds (from 1000) of the next stops, for pictures. */
+import { STATIONS, trainsAt, type TrainPos } from '../shared/map/dhaka/train-path';
+const S = STATIONS.findIndex((q) => q.id === process.argv[2]), L: TrainPos[] = [], seen = new Set<string>(); for (let t = 1000; t < 1160; t += 0.1) { const n = trainsAt(t, L); for (let i = 0; i < n; i++) if (L[i].stop === S) { const k = L[i].id + ',' + L[i].dir; if (!seen.has(k)) { seen.add(k); console.log(`${STATIONS[S].id} ${L[i].dir > 0 ? 'toward Motijheel' : 'toward Uttara'}: stands from t = ${t.toFixed(1)}`); } } }

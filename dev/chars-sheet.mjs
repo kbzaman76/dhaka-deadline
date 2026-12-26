@@ -1,0 +1,3 @@
+import sharp from 'sharp'; // node dev/_sheet.mjs out.png cols cellW files...
+const [out, cols, cw, ...f] = process.argv.slice(2), C = +cols, W = +cw; const im = await Promise.all(f.map((x) => sharp(x).resize(W).toBuffer({ resolveWithObject: true }))), H = im[0].info.height;
+await sharp({ create: { width: C * W, height: Math.ceil(f.length / C) * H, channels: 3, background: '#000' } }).composite(im.map((x, i) => ({ input: x.data, left: (i % C) * W, top: Math.floor(i / C) * H }))).png().toFile(out);

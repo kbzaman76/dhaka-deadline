@@ -1,0 +1,37 @@
+{
+ "name": "Dhaka Deadline",
+ "short_name": "Dhaka Deadline",
+ "description": "A 3D battle in the streets of Dhaka where time is life. Kill to take theirs.",
+ "start_url": "/?app",
+ "scope": "/",
+ "id": "/",
+ "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "orientation": "landscape",
+ "background_color": "#0a0f0e",
+ "theme_color": "#0a0f0e",
+ "categories": [
+  "games"
+ ],
+ "icons": [
+  {
+   "src": "/icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

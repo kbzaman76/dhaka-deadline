@@ -1,0 +1,7 @@
+<!doctype html><body><script type="module">
+import { harness } from './harness.ts';
+const { THREE, scene, loop, renderer } = harness();
+const m = new THREE.Mesh(new THREE.BoxGeometry(1,1,1), new THREE.MeshStandardMaterial({color:0xcc5533})); m.position.y=1; scene.add(m);
+loop((dt)=>{m.rotation.y+=dt});
+const gl=renderer.getContext(); const e=gl.getExtension('WEBGL_debug_renderer_info'); window.gpu=e&&gl.getParameter(e.UNMASKED_RENDERER_WEBGL);
+</script></body>
