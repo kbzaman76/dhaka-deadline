@@ -55,4 +55,4 @@ http.createServer((req, res) => {
   if (!/\bbr\b/.test(String(req.headers['accept-encoding'])) || !fs.existsSync(f)) { plain(); return; }
   packed(f).then((b) => { res.setHeader('content-encoding', 'br'); res.setHeader('content-length', b.length); res.end(b); }, plain);
 }).on('upgrade', (req, sock, head) => { if (req.url?.startsWith('/api/ws')) upgrade(req, sock, head); else sock.destroy(); })
-  .listen(Number(process.env.PORT ?? 8080), () => console.log(`Dhaka Deadline is running on port ${process.env.PORT ?? 8080}\nWho is playing: http://<your address>/live#${key}`));
+  .listen(Number(process.env.PORT ?? 8080), process.env.HOST || undefined, () => console.log(`Dhaka Deadline is running on port ${process.env.PORT ?? 8080}\nWho is playing: http://<your address>/live#${key}`));

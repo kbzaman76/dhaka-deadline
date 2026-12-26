@@ -1,15 +1,19 @@
 /** Many scripted walkers, each shooting a quarter of the time, against one server: npx tsx dev/load-test.ts ws://127.0.0.1:8095/api/ws 50,100,200 */
 import { PROTOCOL } from '../shared/constants';
 import WebSocket from 'ws';
+import dns from 'node:dns';
 import { encodeInput, encodeShot, F, type S2C } from '../shared/protocol';
 import { getMap } from '../shared/map';
 import { CITY_AREAS } from '../shared/map/dhaka/areas';
+// AT=1.2.3.4: go to this address whatever the name says, for a server whose name is still new
+const at = process.env.AT;
+if (at) (dns as any).lookup = (_: string, o: any, f: any) => { const cb = f ?? o; process.nextTick(() => (o?.all ? cb(null, [{ address: at, family: 4 }]) : cb(null, at, 4))); };
 const url = process.argv[2] ?? 'ws://127.0.0.1:8095/api/ws', steps = (process.argv[3] ?? '50,100,200').split(',').map(Number);
 const map = getMap(), areas = CITY_AREAS.map((a) => a.id), sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 interface C { ws: WebSocket; x: number; y: number; z: number; yaw: number; seq: number; on: boolean; bytes: number; up: number; snaps: number; closed: boolean; gun: number; off: number }
 const all: C[] = [];
 function add(i: number) {
-  const ip = `203.0.113.${i % 250}`, ws = new WebSocket(url, { origin: new URL(url).origin.replace('null', '') || 'http://' + new URL(url).host, headers: { 'x-real-ip': ip, 'x-forwarded-for': ip } }), c: C = { ws, x: 0, y: 0, z: 0, yaw: i, seq: 0, on: false, bytes: 0, up: 0, snaps: 0, closed: false, gun: 0, off: 0 };
+  const ip = `203.0.113.${i % 250}`, ws = new WebSocket(url, { origin: new URL(url).origin.replace('null', '') || 'http://' + new URL(url).host, headers: { 'x-real-ip': ip, 'x-forwarded-for': ip, 'cf-connecting-ip': ip } }), c: C = { ws, x: 0, y: 0, z: 0, yaw: i, seq: 0, on: false, bytes: 0, up: 0, snaps: 0, closed: false, gun: 0, off: 0 };
   const spawn = () => ws.send(JSON.stringify({ t: 'spawn', area: areas[i % areas.length], name: 'load' + i, skin: i % 12 }));
   ws.on('open', () => { ws.send(JSON.stringify({ t: 'hello', v: PROTOCOL })); spawn(); });
   ws.on('error', () => { c.closed = true; }); ws.on('close', () => { c.closed = true; });

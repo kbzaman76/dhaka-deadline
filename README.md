@@ -93,6 +93,7 @@ npm start
 | Environment variable | কাজ |
 |---|---|
 | `PORT` | কোন পোর্টে চলবে, না দিলে 8080 |
+| `HOST` | কোন ঠিকানায় শুনবে, না দিলে সবগুলোতে। সামনে nginx থাকলে `127.0.0.1` দিন |
 | `GAME_SECRET` | উপরের মতো |
 | `LIVE_KEY` | লাইভ পেজের গোপন কোড, না দিলে নিজে বানায় |
 | `GAME_DATA` | তালিকা আর কোড রাখার ফোল্ডার, না দিলে `data` |
@@ -110,6 +111,16 @@ npm start
    }
    ```
 3. Vercel-এ Environment Variable `VITE_GAME_SERVER` = `wss://play.example.com/api/ws` বসিয়ে আবার Deploy করুন।
+
+**অন্য সাইট চলছে এমন সার্ভারে** (systemd আর nginx/aaPanel আছে) `tools/vps/install.sh` গেমটাকে আলাদা করে বসায়: নিজের ফোল্ডার `/opt/deadline`, নিজের সার্ভিস `deadline`, সর্বোচ্চ একটা CPU কোর আর ৮০০ MB মেমোরি, শুধু `127.0.0.1:8777`-এ শোনে। নতুন সংস্করণ বসাতেও একই কাজ।
+
+```
+node tools/build-server.mjs standalone pack/index.mjs     # সাথে pack/dist/live.html, pack/node_modules/ws, pack/package.json ({"type":"module"})
+bash install.sh pack আপনার-গেম.vercel.app                 # সার্ভারে, root হিসেবে
+systemctl status deadline                                 # চলছে কি না; থামাতে: systemctl stop deadline
+```
+
+কে খেলছে তার চাবি: `cat /var/lib/deadline/live-key.txt`, পাতা: `https://<সার্ভারের নাম>/live#<চাবি>`।
 
 `VITE_GAME_SERVER` না দিলে গেম পেজের নিজের ঠিকানাতেই সার্ভার খোঁজে। পুরো গেম (পেজসহ) VPS-এ রাখলে এটা লাগে না।
 
