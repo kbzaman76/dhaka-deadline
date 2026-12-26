@@ -12,6 +12,7 @@ import { SKIN_COUNT } from '../../shared/skins';
 import { el, setTapSound } from './dom';
 import { Hud } from './hud';
 import { bind, onLang, setLang, t, type Key } from './i18n';
+import { Install } from './install';
 import { cleanName, drop as zone, Board, Death, Loader, MapPanel, Menu, Pause, Shop } from './panels';
 import { RoomSheet } from './room';
 import { TouchPad } from './touch';
@@ -45,7 +46,7 @@ export function createUI(stage: HTMLElement, map: GameMap, h: UIHandlers): UIApi
   setLang(settings.lang);
 
   const root = el('div.kui');
-  type P = 'shop' | 'map' | 'board' | 'menu' | 'room';
+  type P = 'shop' | 'map' | 'board' | 'menu' | 'room' | 'install';
   let phase: Phase = 'menu', open: P | null = null, last: HudState | null = null, held = false;
   const store = () => { try { localStorage.setItem(STORE, JSON.stringify(settings)); } catch { /* storage blocked */ } };
   const save = () => {
@@ -61,16 +62,17 @@ export function createUI(stage: HTMLElement, map: GameMap, h: UIHandlers): UIApi
   const mapP = new MapPanel(map, () => toggle('map', false));
   const board = new Board(() => toggle('board', false));
   const death = new Death(map, h);
-  const menu = new Menu(map, settings, save, h, () => toggle('menu', true), () => toggle('room', true), root);
+  const install = new Install(() => toggle('install', true), () => toggle('install', false), (k) => say(t(k), 'good'));
+  const menu = new Menu(map, settings, save, h, () => toggle('menu', true), () => toggle('room', true), root, install.button);
   const pause = new Pause(settings, save, () => toggle('menu', false), h, root);
   const rooms = new RoomSheet(h, () => toggle('room', false), root);
   const loader = new Loader();
   const shade = el('div.shade');
   shade.addEventListener('pointerdown', (e) => { if (open && e.target === shade) toggle(open, false); });
   const conn = el('div.conn', el('i'), bind(el('span'), 'connecting'));
-  const panels: Record<P, HTMLElement> = { shop: shop.e, map: mapP.e, board: board.e, menu: pause.e, room: rooms.e };
+  const panels: Record<P, HTMLElement> = { shop: shop.e, map: mapP.e, board: board.e, menu: pause.e, room: rooms.e, install: install.e };
   root.classList.toggle('bn', settings.lang === 'bn');
-  root.append(hud.under, pad.e, hud.e, menu.e, death.e, shade, shop.e, mapP.e, board.e, pause.e, rooms.e, conn, loader.e);
+  root.append(hud.under, pad.e, hud.e, menu.e, death.e, shade, shop.e, mapP.e, board.e, pause.e, rooms.e, install.e, conn, loader.e);
   stage.append(root);
   store();
   menu.draw();
@@ -90,10 +92,10 @@ export function createUI(stage: HTMLElement, map: GameMap, h: UIHandlers): UIApi
 
   const inGame = () => phase === 'para' || phase === 'alive';
   function toggle(p: P, want?: boolean) {
-    if (p === 'menu' && want === undefined && open === 'room') p = 'room'; // Escape closes what is open
+    if (p === 'menu' && want === undefined && (open === 'room' || open === 'install')) p = open; // Escape closes what is open
     const on = want ?? open !== p;
     if (!on && open !== p) return;
-    if (on && ((p === 'shop' && phase !== 'alive') || (p === 'room' && phase !== 'menu') || (p !== 'menu' && p !== 'room' && !inGame() && phase !== 'dead'))) return;
+    if (on && ((p === 'shop' && phase !== 'alive') || ((p === 'room' || p === 'install') && phase !== 'menu') || (p !== 'menu' && p !== 'room' && p !== 'install' && !inGame() && phase !== 'dead'))) return;
     if (open) panels[open].classList.remove('show');
     open = on ? p : null;
     if (open) panels[open].classList.add('show');

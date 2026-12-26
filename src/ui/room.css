@@ -18,7 +18,7 @@
 .kui .rwho li.me { color: var(--saf-d); background: var(--ink); }
 .kui .rwho li.none { max-width: none; padding: calc(var(--u)*2) 0; background: none; font-weight: 500; color: var(--ink2); white-space: normal; }
 
-.kui[data-panel=room] .shade { display: block; pointer-events: auto; background: rgba(8,7,5,.62); }
+.kui:is([data-panel=room], [data-panel=install]) .shade { display: block; pointer-events: auto; background: rgba(8,7,5,.62); }
 .kui > :is(.rsheet, .pause) { z-index: 6; } /* above the credit line of the map */
 .kui > .rsheet { display: none; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: min(calc(var(--u)*600), calc(100% - var(--sl) - var(--sr))); background: var(--bg3); padding: 0 calc(var(--u)*20) calc(var(--u)*20); pointer-events: auto; clip-path: polygon(calc(var(--u)*16) 0, 100% 0, 100% calc(100% - calc(var(--u)*16)), calc(100% - calc(var(--u)*16)) 100%, 0 100%, 0 calc(var(--u)*16)); } .kui > .rsheet.show { display: block; }
 .kui .rsheet .ph > b { flex: 1; font-size: calc(var(--u)*19); font-weight: 800; } .kui .r2 { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u)*28); padding-top: calc(var(--u)*16); }
@@ -28,3 +28,9 @@
 
 .kui .rbar { display: flex; align-items: center; gap: calc(var(--u)*9); margin: 0 auto; } .kui .rbar > span { font-size: calc(var(--u)*11); font-weight: 600; color: var(--ink2); } .kui .rbar .rnum { font-size: calc(var(--u)*22); } .kui .rbar .btn { padding: 0 calc(var(--u)*13); font-size: calc(var(--u)*13); white-space: nowrap; } .kui .rbar ~ .go { margin-left: 0; }
 .kui .cm.m-foe { color: #ff6a59; } .kui .cm.m-foe span { display: block; } .kui .cm.m-foe.far span { display: none; }
+
+/* ---------------------------------------------------------------- the game as an app */
+.kui .insb { height: calc(var(--u)*36); padding: 0 calc(var(--u)*13); font-size: calc(var(--u)*13.5); white-space: nowrap; background: var(--time); color: #04160b; } .kui .insb.off { display: none; } .kui .insb svg { width: calc(var(--u)*16); height: calc(var(--u)*16); }
+#stage.touch .kui .ins-c, #stage:not(.touch) .kui .ins-p, .kui.in-room .insb { display: none; }
+.kui .ist { list-style: none; margin: 0; padding: calc(var(--u)*10) 0 0; } .kui .ist li { display: flex; align-items: center; gap: calc(var(--u)*14); min-height: calc(var(--u)*56); font-size: calc(var(--u)*15.5); line-height: 1.4; font-weight: 600; } .kui .ist li + li { border-top: calc(var(--u)*1) solid var(--ln); }
+.kui .ist i { flex: none; width: calc(var(--u)*38); height: calc(var(--u)*38); display: grid; place-items: center; background: rgba(246,239,225,.12); color: var(--time); } .kui .ist svg { width: calc(var(--u)*21); height: calc(var(--u)*21); }

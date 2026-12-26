@@ -306,7 +306,7 @@ export class Menu {
   readonly map: BigMap;
   readonly room: RoomCard;
   private live: Txt; private nameF: NameField; private lang: Seg<Settings['lang']>; private on = -1; private skin: () => void;
-  constructor(m: GameMap, s: Settings, save: () => void, h: UIHandlers, openSettings: () => void, openRoom: () => void, root: HTMLElement) {
+  constructor(m: GameMap, s: Settings, save: () => void, h: UIHandlers, openSettings: () => void, openRoom: () => void, root: HTMLElement, install: HTMLElement) {
     this.nameF = new NameField(s, save, root);
     const how = (n: number, icon: Node, k: Key) => el('li', el('i', icon), bind(el('span'), k));
     const c5 = el('b', clock(START_TIME));
@@ -335,7 +335,7 @@ export class Menu {
         this.room.e,
         el('div.nm', bind(el('label'), 'name'), this.nameF.e)),
       el('div.fit', pv, el('div', bind(el('span'), 'outfit'), sk, no), nx),
-      el('div.mt', this.lang.e, fs, gear),
+      el('div.mt', install, this.lang.e, fs, gear),
       el('div.mr', p.e, el('div.lv', el('i'), bind(el('span.rm-i'), 'r_only'), lv), el('div.go2', room, play)));
     onLang(() => { this.on = -1; this.count(0); });
     this.count(0);
