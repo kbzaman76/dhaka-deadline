@@ -12,10 +12,10 @@ const env = process.env;
 export const platform = { vercel: !!env.VERCEL };
 
 /**
- * Set GAME_SECRET in production. Without it the key comes from the deployment id, which all instances of a deployment
- * share and nobody outside knows; without that either it is random, and tickets are only good on the server that wrote them.
+ * Set GAME_SECRET in production, the same one for all instances. Without it the key is random, and a ticket is only good on the instance that
+ * wrote it. Never take it from something that can be looked up: the deployment id, for one, is in the commit status of a public repository.
  */
-const secret = env.GAME_SECRET || (env.VERCEL_DEPLOYMENT_ID ? createHash('sha256').update('deadline:' + env.VERCEL_DEPLOYMENT_ID).digest('hex') : randomBytes(32).toString('hex'));
+const secret = env.GAME_SECRET || randomBytes(32).toString('hex');
 const sign = (b: string) => createHmac('sha256', secret).update(b).digest('base64url');
 
 /** Players in all matches of this process together. */

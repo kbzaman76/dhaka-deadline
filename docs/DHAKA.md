@@ -1,9 +1,8 @@
 # Dhaka Deadline: the city map
 
-The owner asked for the **real centre of Dhaka** in place of the invented island: Shahbagh, Ramna, Dhaka University, Paltan,
+The game takes place in the **real centre of Dhaka**: Shahbagh, Ramna, Dhaka University, Paltan,
 Baitul Mukarram, Motijheel, Fakirapool. Real roads, metro line, halls and landmarks, each where it really is; tea stalls,
-footpaths with people walking, local buses, rickshaws, and auto-rickshaws a player can drive. Their bar: "perfect and
-professional". A person who knows Dhaka must recognise the place they stand in within two seconds.
+footpaths with people walking, local buses, rickshaws, and auto-rickshaws a player can drive. A person who knows Dhaka must recognise the place they stand in within two seconds.
 
 ## The plan
 - `tools/dhaka/build.ts` turned OpenStreetMap data of 2026-12-26 into `shared/map/dhaka/plan.json`; `plan.ts` gives it typed.
@@ -52,15 +51,11 @@ Same faceted, believable low-poly as now, never toy-like. Phosphor green `#39ff8
 
 Memory: the whole page under 450 MB on mid. City data and meshes together under 2.5 s on this PC. New downloads: at most 600 KB per module.
 
-## Working together
-- Several agents work in this folder at once. Edit only the files your task names. `npx tsc --noEmit` must stay clean for them.
-- The dev server runs on http://127.0.0.1:5173 (do not start, stop or restart it; page loads are always fresh). Port 8080 is the owner's play-test: do not touch.
-- See the city at `/dev/city.html` (parameters at the top of `dev/city.ts`): `node dev/shot.mjs <outdir> name=/dev/city.html?area=tsc&d=40&a=90&q=mid ...`
-  takes several pictures in one run. Look at them with Read, judge them like an art director beside a real photo, fix, repeat. View from eye height (h=1.7) and from a parachute, at low, mid and high.
-- Node scripts need `DEADLINE_MAP=city` in the environment; without it you get the old island.
-- The PC has one weak GPU that everybody shares: close every browser you open, keep runs under a minute, at most one browser at a time.
-- Temporary files go to your own folder under the scratchpad; delete only what you made. Never publish or commit.
-- Reference photos: search the web and look at pages for facts. Do not put a photo, logo or map tile from the web into the game.
+## Seeing your work
+- See the city at `/dev/city.html` (parameters at the top of `dev/city.ts`). `node dev/shot.mjs <outdir> name=/dev/city.html?area=tsc&d=40&a=90&q=mid ...`
+  takes several pictures in one run while `npm run dev` is running. Compare them with the real place. View from eye height (h=1.7) and from a parachute, at low, mid and high.
+- Scripts in Node need `DEADLINE_MAP=city` in the environment; without it you get the old island.
+- Look at photos and pages for facts only. Do not put a photo, logo or map tile from the web into the game.
 
 ## Kit additions
 Everything below is in `shared/map/structures/kit.ts`; see it drawn at `/dev/structures-kit.html?q=mid` (source `dev/structures-kit.ts` is sample code).

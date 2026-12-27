@@ -22833,7 +22833,7 @@ function warm() {
 // server/net.ts
 var env = process.env;
 var platform = { vercel: !!env.VERCEL };
-var secret = env.GAME_SECRET || (env.VERCEL_DEPLOYMENT_ID ? createHash("sha256").update("deadline:" + env.VERCEL_DEPLOYMENT_ID).digest("hex") : randomBytes(32).toString("hex"));
+var secret = env.GAME_SECRET || randomBytes(32).toString("hex");
 var sign4 = (b) => createHmac("sha256", secret).update(b).digest("base64url");
 var MAX_PLAYERS = Math.floor(Number(env.GAME_MAX_PLAYERS)) > 0 ? Math.floor(Number(env.GAME_MAX_PLAYERS)) : 200;
 var MAX_CONNS = MAX_PLAYERS * 1.5 + 20;
