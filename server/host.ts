@@ -124,7 +124,7 @@ export class Host {
   private sweep(t: number, since = t) {
     for (let i = this.slots.length - 1; i >= 0; i--) {
       const s = this.slots[i];
-      if (s.w.conns.size) s.emptyAt = 0; else if (!s.emptyAt) s.emptyAt = t;
+      if (s.w.conns.size) s.emptyAt = 0; else if (!s.emptyAt) s.emptyAt = since;
       const empty = s.emptyAt ? (t - s.emptyAt) / 1000 : 0;
       if (i && empty > (s.room ? ROOM_LINGER : LINGER)) this.slots.splice(i, 1);
       else if (empty > LINGER && !s.rest && (s.room || !this.o.always)) s.rest = since;

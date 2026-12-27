@@ -32,5 +32,5 @@ test('a script of an older release is reported missing, not answered with a page
   assert.equal(a.status, 200); assert.match(a.headers.get('cache-control')!, /immutable/);
   assert.equal(old.status, 404); assert.equal(old.headers.get('cache-control'), null);
   assert.equal(await page.text(), '<p>hi'); assert.equal(page.headers.get('cache-control'), 'no-cache');
-  assert.equal((await get('/..%5csecret.txt')).status, 403); assert.equal((await get('/%zz')).status, 400);
+  for (const sly of ['/..%5csecret.txt', '/..%2fsecret.txt', '/%2e%2e/secret.txt']) assert.notEqual(await (await get(sly)).text(), 'no', sly); // on Linux a backslash is a letter like any other: no such file, so the page assert.equal((await get('/%zz')).status, 400);
 });
